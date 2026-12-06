@@ -1,0 +1,34 @@
+Matrix normalization
+
+Why we do it
+
+If one column is much larger, 
+the model pays more attention to it just because its numbers are big, not because it's more important. 
+Training also becomes slow or unstable, because the learning steps for the two columns don't fit each other. 
+After normalizing, the model compares the columns fairly.
+
+Where it's used in real life
+- Before training almost any ML model on table data, such as prices, sensor readings or customer data.
+- Inside transformers, where layer normalization applies the same idea to the numbers in every layer.
+- For your future work, the mean and std you computed on the training data are saved and reused on new data at inference time. 
+Applying a different normalization at inference than at training gives wrong predictions, and this is a real bug source in production ML systems.
+
+Standard deviation shows how spread out the values in a column are, and so how big a typical step away from the average is.
+
+Two small examples, both with an average of 10:
+
+[9, 10, 11] has a standard deviation of about 0.8. The values stay close to 10, so the column is tight.
+[0, 10, 20] has a standard deviation of about 8.2. The values are far from 10, so the column is spread out.
+
+In your apartment example:
+
+Rooms (1, 2, 3) have a std of 0.82, so the values move by less than 1 from the average.
+Area (100, 200, 300) has a std of 81.65, so the values move by about 80 from the average.
+
+That's what the std tells us: the area column changes about 100 times more than the rooms column.
+
+Why we divide by it: when you divide a column by its std, you measure each value in "typical steps from the average" 
+instead of raw units. A value of 1.22 means "1.22 typical steps above the average", in any column.
+After dividing, every column has the same spread (a std of 1), so they can be compared fairly.
+
+So it works as a ruler for each column. Dividing by it puts all the columns on the same ruler.
